@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Parkir RFID Online</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">MONITORING OTOMATIS · ONLINE</p>
+      <h1>Sistem Parkir RFID</h1>
+      <p class="sub">Arduino Uno · RC522 · Dashboard Internet</p>
+    </div>
+    <div class="connection"><span id="connectionDot"></span><span id="serialStatus">Memuat...</span></div>
+  </header>
+  <main>
+    <section class="cards">
+      <article class="card"><span>Total kendaraan masuk</span><strong id="totalIn">0</strong></article>
+      <article class="card"><span>Total kendaraan keluar</span><strong id="totalOut">0</strong></article>
+      <article class="card"><span>Slot terisi</span><strong id="occupied">0</strong></article>
+      <article class="card"><span>Slot tersedia</span><strong id="available">4</strong></article>
+    </section>
+    <section class="panel status-panel">
+      <div>
+        <p class="eyebrow">STATUS PEMBACAAN</p>
+        <h2 id="lastMessage">Belum ada kartu terbaca</h2>
+        <p class="muted">UID terakhir: <code id="lastUid">-</code></p>
+      </div>
+      <div class="reader-icon">RFID</div>
+    </section>
+    <section class="two-col">
+      <section class="panel">
+        <h2>Daftarkan kartu RFID</h2>
+        <p class="muted">Tempelkan kartu ke reader. Jika belum terdaftar, UID akan muncul pada status di atas.</p>
+        <form id="registerForm">
+          <label for="uid">UID kartu</label>
+          <input id="uid" name="uid" placeholder="Contoh: A1B2C3D4" required>
+          <label for="name">Nama pemilik kartu</label>
+          <input id="name" name="name" placeholder="Nama pengguna" required>
+          <button type="submit">Daftarkan kartu</button>
+          <p id="formMessage" class="form-message"></p>
+        </form>
+      </section>
+      <section class="panel">
+        <h2>Petunjuk penggunaan</h2>
+        <ol class="instructions">
+          <li>Jalankan server online dan program bridge di laptop.</li>
+          <li>Pastikan status penghubung Arduino sudah terhubung.</li>
+          <li>Tempelkan kartu yang belum terdaftar untuk melihat UID.</li>
+          <li>Daftarkan UID dan nama melalui dashboard.</li>
+          <li>Tempelkan kartu untuk masuk, lalu kartu yang sama untuk keluar.</li>
+        </ol>
+        <p class="muted small">Dashboard dapat dibuka melalui internet. Laptop dan Arduino harus tetap menyala saat demo.</p>
+      </section>
+    </section>
+    <section class="panel">
+      <div class="section-heading"><div><h2>Riwayat parkir</h2><p class="muted">30 aktivitas terbaru</p></div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nama</th><th>UID</th><th>Waktu masuk</th><th>Waktu keluar</th><th>Status</th></tr></thead>
+          <tbody id="history"><tr><td colspan="5">Belum ada aktivitas.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>Kartu terdaftar</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nama</th><th>UID</th><th>Aksi</th></tr></thead>
+          <tbody id="users"><tr><td colspan="3">Belum ada kartu.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <div id="toast" class="toast"></div>
+  <div id="receiptOverlay" class="receipt-overlay" aria-hidden="true">
+    <section class="receipt-modal" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+      <button class="receipt-close" id="closeReceipt" aria-label="Tutup">×</button>
+      <div class="receipt-top">
+        <div class="receipt-mark">P</div>
+        <p class="receipt-brand">SISTEM PARKIR</p>
+        <h2 id="receiptTitle">STRUK PARKIR</h2>
+        <p class="receipt-subtitle">Bukti transaksi parkir digital</p>
+      </div>
+      <div class="receipt-status" id="receiptStatus">PARKIR AKTIF</div>
+      <div class="receipt-line"></div>
+      <div class="receipt-row"><span>Nomor transaksi</span><strong id="receiptTicket">-</strong></div>
+      <div class="receipt-row"><span>Nama pengguna</span><strong id="receiptName">-</strong></div>
+      <div class="receipt-row"><span>UID kartu</span><strong id="receiptUid">-</strong></div>
+      <div class="receipt-row"><span>Waktu masuk</span><strong id="receiptEntry">-</strong></div>
+      <div class="receipt-row"><span>Waktu keluar</span><strong id="receiptExit">-</strong></div>
+      <div class="receipt-row"><span>Lama parkir</span><strong id="receiptDuration">-</strong></div>
+      <div class="receipt-line"></div>
+      <p class="receipt-thanks">Terima kasih telah menggunakan fasilitas parkir kami.</p>
+      <p class="receipt-hint">Struk digital · Simpan dengan screenshot jika diperlukan</p>
+      <div class="receipt-actions">
+        <button id="shareReceipt" type="button">Bagikan struk</button>
+        <button id="closeReceiptBottom" type="button" class="secondary-button">Tutup</button>
+      </div>
+    </section>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
